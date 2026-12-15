@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance — Personal Apps | ManBot</title>
+<meta name="description" content="ManBot Finance: bills, spending, savings goals and subscriptions in one collapsing, easy-to-navigate tracker that runs locally on your device. $7.77/mo, or all 3 Personal Apps for $14.99/mo.">
+<style>
+:root{--navy:#0a1f44;--navy2:#122e63;--red:#a6192e;--red2:#c1273f;--gold:#f2c14e;--gold2:#ffd97a;--ink:#fff;--muted:#c9d6f2;--line:rgba(255,255,255,.35);--green:#3ddc84;--amber:#ffb020;--bad:#ff7a7a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--red);color:var(--ink);line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px 28px}
+header{background:var(--navy);border-bottom:3px solid var(--gold)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;max-width:560px;margin:0 auto}
+.brand{font-weight:900;font-size:1.6rem;letter-spacing:.5px;color:#fff}
+.brand span{color:#7db3ff}
+.nav a{color:var(--gold);font-weight:800;font-size:.9rem;text-decoration:none}
+.hero{background:linear-gradient(160deg,var(--navy),var(--navy2));border:2px solid #fff;border-radius:18px;margin-top:14px;padding:18px;display:flex;gap:14px;align-items:center;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.hero img{width:92px;height:92px;object-fit:cover;border-radius:14px;border:2px solid var(--gold);flex:none}
+.hero h1{font-size:1.7rem;line-height:1.15}
+.hero p{color:var(--muted);font-size:.95rem;margin-top:6px}
+.price{display:inline-block;margin-top:10px;background:var(--gold);color:var(--navy);font-weight:900;padding:6px 14px;border-radius:999px}
+.beta{color:var(--gold2);font-weight:800;font-size:.9rem;margin-top:8px}
+.stars{text-align:center;color:#fff;letter-spacing:6px;margin:12px 0 2px;font-size:.85rem}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px 0}
+.tab{background:linear-gradient(180deg,#1a3a75,var(--navy));color:#fff;border:2px solid #fff;border-radius:12px;padding:11px 2px;font-weight:900;font-size:.86rem;cursor:pointer}
+.tab.active{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.panel{display:none}
+.panel.active{display:block}
+.tile{background:linear-gradient(180deg,#16336b,var(--navy));border:2px solid #fff;border-radius:16px;padding:16px;margin-bottom:14px;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.tile h2{color:var(--gold);font-size:1.15rem}
+.hint{color:var(--muted);font-size:.9rem;margin:4px 0 12px}
+details{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+summary{cursor:pointer;font-weight:900;color:#fff;padding:13px 14px;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"▸";color:var(--gold);font-size:1.1rem;flex:none}
+details[open ] summary::after{content:"▾"}
+.det-body{padding:0 14px 14px}
+.sum-badge{color:var(--gold);font-size:.85rem;white-space:nowrap}
+label{display:block;font-weight:800;color:var(--gold2);font-size:.88rem;margin:12px 0 5px}
+input,select{width:100%;border:2px solid var(--line);border-radius:10px;padding:11px 12px;font-size:1rem;font-family:inherit;background:#fff;color:#14213d;outline:none}
+input:focus,select:focus{border-color:var(--gold)}
+input.invalid,select.invalid{border-color:var(--bad);box-shadow:0 0 0 3px rgba(255,122,122,.35)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{display:block;width:100%;background:linear-gradient(180deg,var(--red2),#8f1226);color:#fff;border:2px solid #fff;border-radius:12px;padding:14px;font-size:1rem;font-weight:900;cursor:pointer;text-align:center;margin-top:14px;text-decoration:none}
+.btn.gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:var(--navy);border-color:var(--gold)}
+.btn.ghost{background:transparent;color:#fff;border-color:var(--line)}
+.btn.small{width:auto;display:inline-block;padding:8px 14px;font-size:.88rem;margin-top:0}
+.feedback{display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-weight:800;font-size:.92rem}
+.feedback.ok{display:block;background:rgba(61,220,132,.18);border:1px solid var(--green);color:#b9ffd6}
+.feedback.err{display:block;background:rgba(255,122,122,.16);border:1px solid var(--bad);color:#ffd2d2}
+.item{border:1px solid var(--line);border-left:6px solid var(--gold);border-radius:12px;padding:12px;margin-bottom:10px;background:rgba(255,255,255,.05)}
+.item.overdue{border-left-color:var(--bad)}
+.item.paid{opacity:.65;border-left-color:var(--green)}
+.item .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.item .name{font-weight:900}
+.item .amt{color:var(--gold);font-weight:900;white-space:nowrap}
+.item .meta{color:var(--muted);font-size:.88rem;margin-top:3px}
+.tag{display:inline-block;font-weight:900;font-size:.7rem;letter-spacing:.05em;padding:2px 9px;border-radius:999px;background:rgba(242,193,78,.2);color:var(--gold2);border:1px solid var(--gold);margin-left:6px;vertical-align:middle}
+.tag.red{background:rgba(255,122,122,.18);color:#ffc4c4;border-color:var(--bad)}
+.tag.green{background:rgba(61,220,132,.18);color:#b9ffd6;border-color:var(--green)}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.actions button{background:rgba(255,255,255,.1);color:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:.86rem}
+.actions button.primary{background:var(--gold);color:var(--navy);border-color:var(--gold)}
+.bar{height:14px;background:rgba(255,255,255,.15);border-radius:999px;overflow:hidden;margin:8px 0 4px;border:1px solid var(--line)}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:999px;transition:width .4s}
+.cat-row{display:flex;justify-content:space-between;font-weight:800;font-size:.92rem;margin-top:10px}
+.cat-row span:last-child{color:var(--gold)}
+.empty{color:var(--muted);text-align:center;padding:20px 10px;border:1px dashed var(--line);border-radius:12px}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.total{background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.total .n{font-size:1.35rem;font-weight:900;color:var(--gold)}
+.total .l{color:var(--muted);font-size:.8rem;font-weight:800}
+.toolbar{display:flex;gap:8px;margin:0 0 12px}
+.toolbar button{flex:1;background:rgba(10,31,68,.85);color:#fff;border:1px solid #fff;border-radius:10px;padding:9px 4px;font-weight:800;cursor:pointer;font-size:.85rem}
+.disclaimer{background:rgba(10,31,68,.9);border:1px solid var(--gold);border-radius:12px;padding:13px 14px;color:var(--muted);font-size:.88rem;margin-bottom:14px}
+.disclaimer b{color:var(--gold)}
+.trust{background:var(--navy);border:2px solid #fff;border-radius:16px;padding:16px;text-align:center;margin-top:6px}
+.trust .vals{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:8px}
+.trust .vals span{border:1px solid var(--gold);color:var(--gold2);font-weight:900;font-size:.8rem;padding:5px 11px;border-radius:999px}
+.trust p{color:var(--muted);font-size:.88rem}
+footer{text-align:center;color:#ffd9de;font-size:.85rem;margin-top:16px}
+footer a{color:#fff;font-weight:800}
+.contrib{display:flex;gap:8px;margin-top:10px}
+.contrib input{flex:1;min-width:0}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="brand">Man<span>Bot</span></div><a href="https://manbotservices.com/">manbotservices.com</a></div></header>
+<div class="wrap">
+  <section class="hero">
+    <img src="manbot-avatar.webp" alt="ManBot avatar">
+    <div>
+      <h1>💵 Finance</h1>
+      <p>Bills, spending, savings goals and subscriptions — one tracker, tap to expand, runs locally on your device.</p>
+      <span class="price">$7.77/mo</span>
+      <div class="beta">★ Beta Month: first month FREE — or all 3 Personal Apps $14.99/mo ★</div>
+    </div>
+  </section>
+  <div class="stars">★ ★ ★ ★ ★</div>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="bills">🧾 Bills</button>
+    <button class="tab" data-tab="spending">🛒 Spending</button>
+    <button class="tab" data-tab="savings">🎯 Savings</button>
+    <button class="tab" data-tab="subs">🔁 Subs</button>
+  </nav>
+  <div class="toolbar">
+    <button id="expandAll">Expand all</button>
+    <button id="collapseAll">Collapse all</button>
+    <button id="saveBtn">💾 Save</button>
+    <button id="loadBtn">📂 Load</button>
+  </div>
+  <input type="file" id="loadFile" accept=".json,application/json" hidden>
+  <div class="feedback" id="globalFeedback"></div>
+
+  <!-- BILLS -->
+  <section class="panel active" id="panel-bills">
+    <div class="tile">
+      <h2>🧾 Bills</h2>
+      <p class="hint">Due dates in order, soonest first. Mark paid as you go — nothing slips.</p>
+      <div class="totals">
+        <div class="total"><div class="n" id="billsDueTotal">$0</div><div class="l">STILL TO PAY</div></div>
+        <div class="total"><div class="n" id="billsOverdue">0</div><div class="l">OVERDUE</div></div>
+      </div>
+      <details open>
+        <summary>Upcoming &amp; overdue <span class="sum-badge" id="billsCount"></span></summary>
+        <div class="det-body"><div id="billsList"></div><div class="feedback" id="billsListFeedback"></div></div>
+      </details>
+      <details>
+        <summary>➕ Add a bill</summary>
+        <div class="det-body">
+          <label for="billName">Bill name</label><input id="billName" type="text" placeholder="e.g. Electric">
+          <div class="row">
+            <div><label for="billAmount">Amount ($)</label><input id="billAmount" type="number" min="0" step="0.01" placeholder="85.00"></div>
+            <div><label for="billDue">Due date</label><input id="billDue" type="date"></div>
+          </div>
+          <label for="billCat">Category</label>
+          <select id="billCat"><option>Utilities</option><option>Housing</option><option>Phone &amp; Internet</option><option>Insurance</option><option>Loan / Card</option><option>Other</option></select>
+          <button class="btn" id="addBill">Add bill</button>
+          <div class="feedback" id="billFeedback"></div>
+        </div>
+      </details>
+      <details>
+        <summary>✅ Paid history</summary>
+        <div class="det-body"><div id="paidList"></div></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- SPENDING -->
+  <section class="panel" id="panel-spending">
+    <div class="tile">
+      <h2>🛒 Spending</h2>
+      <p class="hint">Log it when you spend it. Category totals show where it goes.</p>
+      <div class="totals">
+        <div class="total"><div class="n" id="spendMonthTotal">$0</div><div class="l">THIS MONTH</div></div>
+        <div class="total"><div class="n" id="spendCount">0</div><div class="l">ENTRIES LOGGED</div></div>
+      </div>
+      <details open>
+        <summary>Totals by category</summary>
+        <div class="det-body"><div id="catTotals"></div></div>
+      </details>
+      <details open>
+        <summary>Spending log <span class="sum-badge" id="spendBadge"></span></summary>
+        <div class="det-body"><div id="spendList"></div><div class="feedback" id="spendListFeedback"></div></div>
+      </details>
+      <details>
+        <summary>➕ Log spending</summary>
+        <div class="det-body">
+          <label for="spendDesc">What was it?</label><input id="spendDesc" type="text" placeholder="e.g. Groceries at H-E-B">
+          <div class="row">
+            <div><label for="spendAmount">Amount ($)</label><input id="spendAmount" type="number" min="0" step="0.01" placeholder="42.50"></div>
+            <div><label for="spendDate">Date</label><input id="spendDate" type="date"></div>
+          </div>
+          <label for="spendCat">Category</label>
+          <select id="spendCat"><option>Groceries</option><option>Eating Out</option><option>Gas &amp; Transport</option><option>Home</option><option>Fun</option><option>Health</option><option>Other</option></select>
+          <button class="btn" id="addSpend">Log it</button>
+          <div class="feedback" id="spendFeedback"></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- SAVINGS -->
+  <section class="panel" id="panel-savings">
+    <div class="tile">
+      <h2>🎯 Savings Goals</h2>
+      <p class="hint">Name it, set the target, watch the bar fill.</p>
+      <div class="totals">
+        <div class="total"><div class="n" id="savedTotal">$0</div><div class="l">SAVED SO FAR</div></div>
+        <div class="total"><div class="n" id="goalsDone">0</div><div class="l">GOALS REACHED</div></div>
+      </div>
+      <details open>
+        <summary>My goals <span class="sum-badge" id="goalsBadge"></span></summary>
+        <div class="det-body"><div id="goalsList"></div><div class="feedback" id="goalsFeedback"></div></div>
+      </details>
+      <details>
+        <summary>➕ Add a goal</summary>
+        <div class="det-body">
+          <label for="goalName">Goal name</label><input id="goalName" type="text" placeholder="e.g. Emergency fund">
+          <div class="row">
+            <div><label for="goalTarget">Target ($)</label><input id="goalTarget" type="number" min="0" step="0.01" placeholder="1000"></div>
+            <div><label for="goalSaved">Already saved ($)</label><input id="goalSaved" type="number" min="0" step="0.01" placeholder="0"></div>
+          </div>
+          <label for="goalDate">Target date (optional)</label><input id="goalDate" type="date">
+          <button class="btn" id="addGoal">Add goal</button>
+          <div class="feedback" id="goalFeedback"></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- SUBSCRIPTIONS -->
+  <section class="panel" id="panel-subs">
+    <div class="tile">
+      <h2>🔁 Subscriptions Watcher</h2>
+      <p class="hint">Every renewal date in order — no surprise charges.</p>
+      <div class="totals">
+        <div class="total"><div class="n" id="subsMonthly">$0</div><div class="l">PER MONTH TOTAL</div></div>
+        <div class="total"><div class="n" id="subsCount">0</div><div class="l">ACTIVE SUBS</div></div>
+      </div>
+      <details open>
+        <summary>Renewals coming up <span class="sum-badge" id="subsBadge"></span></summary>
+        <div class="det-body"><div id="subsList"></div><div class="feedback" id="subsListFeedback"></div></div>
+      </details>
+      <details>
+        <summary>➕ Add a subscription</summary>
+        <div class="det-body">
+          <label for="subName">Subscription name</label><input id="subName" type="text" placeholder="e.g. Music streaming">
+          <div class="row">
+            <div><label for="subAmount">Amount ($)</label><input id="subAmount" type="number" min="0" step="0.01" placeholder="11.99"></div>
+            <div><label for="subCycle">Cycle</label><select id="subCycle"><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="weekly">Weekly</option></select></div>
+          </div>
+          <label for="subRenew">Next renewal date</label><input id="subRenew" type="date">
+          <button class="btn" id="addSub">Add subscription</button>
+          <div class="feedback" id="subFeedback"></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <div class="disclaimer"><b>Straight talk:</b> ManBot Finance is a personal tracker and reminder tool. It is <b>not financial advice</b>, not a bank, and doesn't move money. For financial decisions, talk to a qualified professional. Your entries run locally on your device — save a backup file any time.</div>
+
+  <a class="btn gold" href="mailto:aaron@manbotservices.com?subject=Start%20my%20free%20month%20-%20Finance%20%247.77%2Fmo&body=Hi%20Aaron%2C%20I%27d%20like%20to%20start%20my%20free%20Beta%20month%20of%20ManBot%20Finance%20(%247.77%2Fmo%20from%20month%20two).%0A%0AName%3A%0APhone%3A%0APromo%20code%20(if%20any)%3A">✉️ Start my free month — Finance $7.77/mo</a>
+  <a class="btn ghost" href="mailto:aaron@manbotservices.com?subject=Start%20my%20free%20month%20-%20Personal%20Bundle%20%2414.99%2Fmo&body=Hi%20Aaron%2C%20I%27d%20like%20to%20start%20my%20free%20Beta%20month%20of%20the%20ManBot%20Personal%20Bundle%20(all%203%20Personal%20Apps%2C%20%2414.99%2Fmo%20from%20month%20two).%0A%0AName%3A%0APhone%3A%0APromo%20code%20(if%20any)%3A">✉️ Personal Bundle — all 3 apps $14.99/mo</a>
+
+  <div class="trust">
+    <div class="vals"><span>★ Private &amp; Secure</span><span>★ No Data Harvesting</span><span>★ No Data-Center Clouds</span><span>★ No Electric-Grid Spikes</span></div>
+    <p>Built Different — runs lean and local-minded, right on your device.</p>
+  </div>
+  <footer>ManBot (Aaron Villa) · <a href="https://manbotservices.com/">manbotservices.com</a><br>Finance $7.77/mo · Personal Bundle $14.99/mo · Beta first month free</footer>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function today(){var d=new Date();d.setHours(0,0,0,0);return d}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function offset(days){var d=today();d.setDate(d.getDate()+days);return iso(d)}
+function fmtDate(s){if(!s)return"—";var p=s.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric",year:"numeric"})}
+function money(n){return "$"+Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function daysUntil(s){var p=s.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);return Math.round((d-today())/86400000)}
+function dueLabel(s){var n=daysUntil(s);if(n<0)return Math.abs(n)+" day"+(Math.abs(n)===1?"":"s")+" overdue";if(n===0)return"due today";if(n===1)return"due tomorrow";return"in "+n+" days"}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+
+var KEY="manbot_personal_finance_v1";
+function seed(){return{
+ bills:[
+  {id:uid(),name:"Phone bill",amount:65,due:offset(-2),cat:"Phone & Internet",paid:false,paidOn:""},
+  {id:uid(),name:"Electric",amount:118.40,due:offset(3),cat:"Utilities",paid:false,paidOn:""},
+  {id:uid(),name:"Rent",amount:950,due:offset(7),cat:"Housing",paid:false,paidOn:""},
+  {id:uid(),name:"Car insurance",amount:142,due:offset(14),cat:"Insurance",paid:false,paidOn:""},
+  {id:uid(),name:"Internet",amount:59.99,due:offset(-9),cat:"Phone & Internet",paid:true,paidOn:offset(-9)}
+ ],
+ spending:[
+  {id:uid(),desc:"Groceries",amount:86.25,date:offset(-6),cat:"Groceries"},
+  {id:uid(),desc:"Gas",amount:40,date:offset(-4),cat:"Gas & Transport"},
+  {id:uid(),desc:"Lunch out",amount:14.50,date:offset(-2),cat:"Eating Out"},
+  {id:uid(),desc:"Groceries",amount:52.10,date:offset(-1),cat:"Groceries"}
+ ],
+ goals:[
+  {id:uid(),name:"Emergency fund",target:1000,saved:350,date:offset(120)},
+  {id:uid(),name:"New tires",target:600,saved:600,date:offset(30)}
+ ],
+ subs:[
+  {id:uid(),name:"Music streaming",amount:11.99,cycle:"monthly",renew:offset(5)},
+  {id:uid(),name:"Cloud storage",amount:2.99,cycle:"monthly",renew:offset(11)},
+  {id:uid(),name:"Gym app",amount:119.88,cycle:"yearly",renew:offset(64)}
+ ]}}
+var state;
+try{var raw=localStorage.getItem(KEY);state=raw?JSON.parse(raw):seed()}catch(e){state=seed()}
+if(!state||!Array.isArray(state.bills))state=seed();
+["bills","spending","goals","subs"].forEach(function(k){if(!Array.isArray(state[k]))state[k]=[]});
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+function feedback(id,msg,ok){var el=$(id);el.textContent=msg;el.className="feedback "+(ok?"ok":"err")}
+function markInvalid(el,bad){el.classList.toggle("invalid",!!bad);return !bad}
+function validate(fields,fbId){
+  var firstBad=null,names=[];
+  fields.forEach(function(f){
+    var ok=true;
+    if(f.type==="text")ok=f.el.value.trim().length>0;
+    if(f.type==="amount")ok=f.el.value!==""&&isFinite(+f.el.value)&&+f.el.value>0;
+    if(f.type==="amount0")ok=f.el.value===""||(isFinite(+f.el.value)&&+f.el.value>=0);
+    if(f.type==="date")ok=/^\d{4}-\d{2}-\d{2}$/.test(f.el.value);
+    markInvalid(f.el,!ok);
+    if(!ok){names.push(f.label);if(!firstBad)firstBad=f.el}
+  });
+  if(firstBad){feedback(fbId,"Please fix: "+names.join(", ")+".",false);firstBad.focus();return false}
+  return true;
+}
+
+/* Tabs */
+document.querySelectorAll(".tab").forEach(function(t){
+  t.addEventListener("click",function(){
+    document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("active")});
+    document.querySelectorAll(".panel").forEach(function(x){x.classList.remove("active")});
+    t.classList.add("active");$("panel-"+t.dataset.tab).classList.add("active");
+    window.scrollTo({top:0,behavior:"smooth"});
+  });
+});
+$("expandAll").addEventListener("click",function(){document.querySelectorAll("details").forEach(function(d){d.open=true})});
+$("collapseAll").addEventListener("click",function(){document.querySelectorAll("details").forEach(function(d){d.open=false})});
+
+/* Bills */
+function renderBills(){
+  var open=state.bills.filter(function(b){return!b.paid}).sort(function(a,b){return a.due<b.due?-1:1});
+  var paid=state.bills.filter(function(b){return b.paid}).sort(function(a,b){return (a.paidOn||a.due)<(b.paidOn||b.due)?-1:1});
+  var total=open.reduce(function(s,b){return s+ +b.amount},0);
+  var overdue=open.filter(function(b){return daysUntil(b.due)<0}).length;
+  $("billsDueTotal").textContent=money(total);
+  $("billsOverdue").textContent=overdue;
+  $("billsCount").textContent=open.length+" open";
+  $("billsList").innerHTML=open.length?open.map(function(b){
+    var od=daysUntil(b.due)<0;
+    return '<div class="item'+(od?" overdue":"")+'"><div class="top"><div class="name">'+esc(b.name)+
+      (od?'<span class="tag red">OVERDUE</span>':daysUntil(b.due)===0?'<span class="tag">DUE TODAY</span>':"")+
+      '</div><div class="amt">'+money(b.amount)+'</div></div>'+
+      '<div class="meta">'+esc(b.cat)+' · Due '+fmtDate(b.due)+' ('+dueLabel(b.due)+')</div>'+
+      '<div class="actions"><button class="primary" data-pay="'+b.id+'">✓ Mark paid</button><button data-delbill="'+b.id+'">Remove</button></div></div>';
+  }).join(""):'<div class="empty">All caught up — no open bills. 🎉</div>';
+  $("paidList").innerHTML=paid.length?paid.map(function(b){
+    return '<div class="item paid"><div class="top"><div class="name">'+esc(b.name)+'<span class="tag green">PAID ✓</span></div><div class="amt">'+money(b.amount)+'</div></div>'+
+      '<div class="meta">'+esc(b.cat)+' · Was due '+fmtDate(b.due)+(b.paidOn?' · Paid '+fmtDate(b.paidOn):"")+'</div>'+
+      '<div class="actions"><button data-unpay="'+b.id+'">Undo paid</button><button data-delbill="'+b.id+'">Remove</button></div></div>';
+  }).join(""):'<div class="empty">Nothing paid yet — paid bills land here.</div>';
+  document.querySelectorAll("[data-pay]").forEach(function(btn){btn.addEventListener("click",function(){
+    var b=state.bills.find(function(x){return x.id===btn.dataset.pay});if(!b)return;
+    b.paid=true;b.paidOn=iso(today());persist();renderBills();
+    feedback("billsListFeedback","✓ "+b.name+" marked paid "+fmtDate(b.paidOn)+". Nice work.",true);
+  })});
+  document.querySelectorAll("[data-unpay]").forEach(function(btn){btn.addEventListener("click",function(){
+    var b=state.bills.find(function(x){return x.id===btn.dataset.unpay});if(!b)return;
+    b.paid=false;b.paidOn="";persist();renderBills();
+    feedback("billsListFeedback",b.name+" moved back to open bills.",true);
+  })});
+  document.querySelectorAll("[data-delbill]").forEach(function(btn){btn.addEventListener("click",function(){
+    var b=state.bills.find(function(x){return x.id===btn.dataset.delbill});
+    state.bills=state.bills.filter(function(x){return x.id!==btn.dataset.delbill});
+    persist();renderBills();
+    feedback("billsListFeedback",(b?b.name:"Bill")+" removed.",true);
+  })});
+}
+$("addBill").addEventListener("click",function(){
+  if(!validate([{el:$("billName"),label:"bill name",type:"text"},{el:$("billAmount"),label:"amount",type:"amount"},{el:$("billDue"),label:"due date",type:"date"}],"billFeedback"))return;
+  var b={id:uid(),name:$("billName").value.trim(),amount:+$("billAmount").value,due:$("billDue").value,cat:$("billCat").value,paid:false,paidOn:""};
+  state.bills.push(b);persist();renderBills();
+  feedback("billFeedback","✓ Added "+b.name+" — "+money(b.amount)+" due "+fmtDate(b.due)+" ("+dueLabel(b.due)+").",true);
+  $("billName").value="";$("billAmount").value="";$("billDue").value="";
+});
+
+/* Spending */
+function renderSpending(){
+  var now=today(),ym=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  var month=state.spending.filter(function(s){return s.date.slice(0,7)===ym});
+  $("spendMonthTotal").textContent=money(month.reduce(function(a,s){return a+ +s.amount},0));
+  $("spendCount").textContent=state.spending.length;
+  $("spendBadge").textContent=state.spending.length+" entries";
+  var cats={};
+  month.forEach(function(s){cats[s.cat]=(cats[s.cat]||0)+ +s.amount});
+  var max=Math.max.apply(null,Object.values(cats).concat([1]));
+  var keys=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]});
+  $("catTotals").innerHTML=keys.length?keys.map(function(c){
+    return '<div class="cat-row"><span>'+esc(c)+'</span><span>'+money(cats[c])+'</span></div><div class="bar"><i style="width:'+Math.round(cats[c]/max*100)+'%"></i></div>';
+  }).join(""):'<div class="empty">No spending logged this month yet.</div>';
+  var log=state.spending.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+  $("spendList").innerHTML=log.length?log.map(function(s){
+    return '<div class="item"><div class="top"><div class="name">'+esc(s.desc)+'</div><div class="amt">'+money(s.amount)+'</div></div>'+
+      '<div class="meta">'+esc(s.cat)+' · '+fmtDate(s.date)+'</div>'+
+      '<div class="actions"><button data-delspend="'+s.id+'">Remove</button></div></div>';
+  }).join(""):'<div class="empty">No entries yet — log your first one below.</div>';
+  document.querySelectorAll("[data-delspend]").forEach(function(btn){btn.addEventListener("click",function(){
+    var s=state.spending.find(function(x){return x.id===btn.dataset.delspend});
+    state.spending=state.spending.filter(function(x){return x.id!==btn.dataset.delspend});
+    persist();renderSpending();
+    feedback("spendListFeedback",(s?s.desc:"Entry")+" removed.",true);
+  })});
+}
+$("addSpend").addEventListener("click",function(){
+  if(!validate([{el:$("spendDesc"),label:"what it was",type:"text"},{el:$("spendAmount"),label:"amount",type:"amount"},{el:$("spendDate"),label:"date",type:"date"}],"spendFeedback"))return;
+  var s={id:uid(),desc:$("spendDesc").value.trim(),amount:+$("spendAmount").value,date:$("spendDate").value,cat:$("spendCat").value};
+  state.spending.push(s);persist();renderSpending();
+  feedback("spendFeedback","✓ Logged "+s.desc+" — "+money(s.amount)+" on "+fmtDate(s.date)+".",true);
+  $("spendDesc").value="";$("spendAmount").value="";
+});
+
+/* Savings */
+function renderGoals(){
+  $("savedTotal").textContent=money(state.goals.reduce(function(a,g){return a+ +g.saved},0));
+  $("goalsDone").textContent=state.goals.filter(function(g){return +g.saved>=+g.target}).length;
+  $("goalsBadge").textContent=state.goals.length+" goals";
+  $("goalsList").innerHTML=state.goals.length?state.goals.map(function(g){
+    var pct=g.target>0?Math.min(100,Math.round(g.saved/g.target*100)):0;
+    var done=+g.saved>=+g.target;
+    return '<div class="item'+(done?" paid":"")+'"><div class="top"><div class="name">'+esc(g.name)+(done?'<span class="tag green">REACHED ✓</span>':"")+'</div><div class="amt">'+money(g.saved)+' / '+money(g.target)+'</div></div>'+
+      '<div class="bar"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="meta">'+pct+'% there'+(done?" — goal reached! 🎉":" — "+money(Math.max(0,g.target-g.saved))+" to go")+(g.date?' · Target '+fmtDate(g.date):"")+'</div>'+
+      '<div class="contrib"><input type="number" min="0" step="0.01" placeholder="Add $ amount" id="contrib-'+g.id+'" aria-label="Add to '+esc(g.name)+'"><button class="btn small gold" data-contrib="'+g.id+'">Add</button></div>'+
+      '<div class="actions"><button data-delgoal="'+g.id+'">Remove goal</button></div></div>';
+  }).join(""):'<div class="empty">No goals yet — add your first one below.</div>';
+  document.querySelectorAll("[data-contrib]").forEach(function(btn){btn.addEventListener("click",function(){
+    var g=state.goals.find(function(x){return x.id===btn.dataset.contrib});if(!g)return;
+    var input=$("contrib-"+g.id),amt=+input.value;
+    if(input.value===""||!isFinite(amt)||amt<=0){markInvalid(input,true);input.focus();feedback("goalsFeedback","Enter an amount above $0 to add to "+g.name+".",false);return}
+    markInvalid(input,false);
+    g.saved=Math.round((+g.saved+amt)*100)/100;persist();renderGoals();
+    feedback("goalsFeedback","✓ Added "+money(amt)+" to "+g.name+" — now "+money(g.saved)+" of "+money(g.target)+".",true);
+  })});
+  document.querySelectorAll("[data-delgoal]").forEach(function(btn){btn.addEventListener("click",function(){
+    var g=state.goals.find(function(x){return x.id===btn.dataset.delgoal});
+    state.goals=state.goals.filter(function(x){return x.id!==btn.dataset.delgoal});
+    persist();renderGoals();
+    feedback("goalsFeedback",(g?g.name:"Goal")+" removed.",true);
+  })});
+}
+$("addGoal").addEventListener("click",function(){
+  if(!validate([{el:$("goalName"),label:"goal name",type:"text"},{el:$("goalTarget"),label:"target amount",type:"amount"},{el:$("goalSaved"),label:"already saved",type:"amount0"}],"goalFeedback"))return;
+  var g={id:uid(),name:$("goalName").value.trim(),target:+$("goalTarget").value,saved:+($("goalSaved").value||0),date:$("goalDate").value||""};
+  state.goals.push(g);persist();renderGoals();
+  feedback("goalFeedback","✓ Goal added: "+g.name+" — "+money(g.saved)+" of "+money(g.target)+".",true);
+  $("goalName").value="";$("goalTarget").value="";$("goalSaved").value="";$("goalDate").value="";
+});
+
+/* Subscriptions */
+function monthlyCost(s){if(s.cycle==="yearly")return s.amount/12;if(s.cycle==="weekly")return s.amount*52/12;return +s.amount}
+function advance(s){
+  var p=s.renew.split("-");var d=new Date(+p[0],+p[1]-1,+p[2]);
+  if(s.cycle==="yearly")d.setFullYear(d.getFullYear()+1);
+  else if(s.cycle==="weekly")d.setDate(d.getDate()+7);
+  else d.setMonth(d.getMonth()+1);
+  return iso(d);
+}
+function renderSubs(){
+  var list=state.subs.slice().sort(function(a,b){return a.renew<b.renew?-1:1});
+  $("subsMonthly").textContent=money(list.reduce(function(a,s){return a+monthlyCost(s)},0));
+  $("subsCount").textContent=list.length;
+  $("subsBadge").textContent=list.length+" active";
+  $("subsList").innerHTML=list.length?list.map(function(s){
+    var n=daysUntil(s.renew);
+    return '<div class="item'+(n<0?" overdue":"")+'"><div class="top"><div class="name">'+esc(s.name)+(n<0?'<span class="tag red">RENEWAL PASSED</span>':n<=7?'<span class="tag">RENEWS SOON</span>':"")+'</div><div class="amt">'+money(s.amount)+'/'+esc(s.cycle.replace("ly",""))+'</div></div>'+
+      '<div class="meta">Renews '+fmtDate(s.renew)+' ('+dueLabel(s.renew).replace("due ","")+') · ≈ '+money(monthlyCost(s))+'/mo</div>'+
+      '<div class="actions"><button class="primary" data-renew="'+s.id+'">✓ Renewed — next date</button><button data-delsub="'+s.id+'">Cancel / remove</button></div></div>';
+  }).join(""):'<div class="empty">No subscriptions tracked yet.</div>';
+  document.querySelectorAll("[data-renew]").forEach(function(btn){btn.addEventListener("click",function(){
+    var s=state.subs.find(function(x){return x.id===btn.dataset.renew});if(!s)return;
+    s.renew=advance(s);persist();renderSubs();
+    feedback("subsListFeedback","✓ "+s.name+" renewed — next renewal "+fmtDate(s.renew)+".",true);
+  })});
+  document.querySelectorAll("[data-delsub]").forEach(function(btn){btn.addEventListener("click",function(){
+    var s=state.subs.find(function(x){return x.id===btn.dataset.delsub});
+    state.subs=state.subs.filter(function(x){return x.id!==btn.dataset.delsub});
+    persist();renderSubs();
+    feedback("subsListFeedback",(s?s.name:"Subscription")+" removed from watcher. (Cancel with the provider too if you meant to end it.)",true);
+  })});
+}
+$("addSub").addEventListener("click",function(){
+  if(!validate([{el:$("subName"),label:"subscription name",type:"text"},{el:$("subAmount"),label:"amount",type:"amount"},{el:$("subRenew"),label:"renewal date",type:"date"}],"subFeedback"))return;
+  var s={id:uid(),name:$("subName").value.trim(),amount:+$("subAmount").value,cycle:$("subCycle").value,renew:$("subRenew").value};
+  state.subs.push(s);persist();renderSubs();
+  feedback("subFeedback","✓ Watching "+s.name+" — "+money(s.amount)+" "+s.cycle+", renews "+fmtDate(s.renew)+".",true);
+  $("subName").value="";$("subAmount").value="";$("subRenew").value="";
+});
+
+/* Save / Load */
+$("saveBtn").addEventListener("click",function(){
+  var blob=new Blob([JSON.stringify({app:"manbot-personal-finance",version:1,exported:iso(today()),state:state},null,2)],{type:"application/json"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="manbot-finance-backup.json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+  feedback("globalFeedback","✓ Backup saved — manbot-finance-backup.json. Keep it somewhere safe.",true);
+});
+$("loadBtn").addEventListener("click",function(){$("loadFile").click()});
+$("loadFile").addEventListener("change",function(){
+  var f=$("loadFile").files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var data=JSON.parse(reader.result);
+      var s=data&&data.state?data.state:data;
+      if(!s||!Array.isArray(s.bills)||!Array.isArray(s.spending)||!Array.isArray(s.goals)||!Array.isArray(s.subs))throw new Error("bad shape");
+      state=s;persist();renderAll();
+      feedback("globalFeedback","✓ Backup loaded — "+state.bills.length+" bills, "+state.spending.length+" spending entries, "+state.goals.length+" goals, "+state.subs.length+" subscriptions.",true);
+    }catch(e){
+      feedback("globalFeedback","That file isn't a ManBot Finance backup — nothing was changed.",false);
+    }
+    $("loadFile").value="";
+  };
+  reader.onerror=function(){feedback("globalFeedback","Couldn't read that file — nothing was changed.",false);$("loadFile").value=""};
+  reader.readAsText(f);
+});
+
+function renderAll(){renderBills();renderSpending();renderGoals();renderSubs()}
+$("spendDate").value=iso(today());
+renderAll();persist();
+</script>
+</body>
+</html>
